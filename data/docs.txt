@@ -1,0 +1,55 @@
+# Artificial Intelligence and Machine Learning
+
+Artificial intelligence (AI) refers to the simulation of human intelligence in machines that are programmed to think and learn. Machine learning (ML) is a subset of AI that gives systems the ability to automatically learn and improve from experience without being explicitly programmed. Deep learning is a further subset of ML that uses neural networks with many layers to model complex patterns in data.
+
+# Retrieval-Augmented Generation (RAG)
+
+Retrieval-Augmented Generation (RAG) is an AI framework that enhances large language models by combining them with an external retrieval system. Instead of relying solely on the model's parametric knowledge baked in during training, a RAG system retrieves relevant documents from a knowledge base at inference time and provides them as context to the model. This approach reduces hallucinations because the model can ground its answers in retrieved evidence rather than generating from memory alone, and it allows the model's knowledge to be updated without retraining.
+
+The standard RAG pipeline consists of two main phases: indexing and retrieval. During indexing, documents are chunked, embedded into dense vectors using an encoder model, and stored in a vector database. During retrieval, a user query is embedded with the same encoder and a nearest-neighbour search returns the most semantically similar chunks. These chunks are prepended to the prompt as context before the language model generates a response.
+
+# Vector Databases and Embeddings
+
+A vector database stores high-dimensional numerical representations (embeddings) of text, images, or other data. Embeddings map semantically similar content to nearby points in the vector space. Popular vector stores include FAISS (Facebook AI Similarity Search), ChromaDB, Pinecone, and Weaviate. FAISS is an open-source library developed by Meta that provides efficient similarity search and clustering of dense vectors. It supports both exact and approximate nearest-neighbour search, making it suitable for large-scale retrieval.
+
+Sentence Transformers is a Python library that provides pre-trained models for generating sentence and document embeddings. The model all-MiniLM-L6-v2 maps sentences to a 384-dimensional vector space and achieves a good balance of speed and accuracy for semantic search tasks.
+
+# Large Language Models (LLMs)
+
+Large language models such as GPT-4, Claude, Llama, and Mistral are neural networks trained on vast corpora of text to predict the next token in a sequence. They exhibit emergent capabilities such as reasoning, summarisation, translation, and code generation. LLMs can be queried via an API (e.g., OpenAI's API) or run locally using frameworks such as Ollama or LlamaCpp.
+
+Prompt engineering is the practice of designing input prompts that elicit accurate and useful responses from an LLM. Techniques include zero-shot prompting, few-shot prompting (providing examples), chain-of-thought prompting (asking the model to reason step by step), and system prompts that set the model's persona or constraints.
+
+# Agentic AI Systems
+
+An AI agent is a system that perceives its environment, reasons about a goal, and takes actions — often in a loop — until the goal is achieved or a stopping condition is met. Agentic systems typically combine an LLM backbone with a set of tools (e.g., web search, code execution, database queries) that the model can invoke to gather information or act on the world.
+
+The ReAct framework (Reasoning + Acting) interleaves reasoning traces with tool-use actions, allowing the model to update its plan based on tool outputs. This improves reliability compared to generating the full answer in a single step. LangChain, AutoGen, and CrewAI are popular frameworks for building multi-agent and tool-augmented LLM systems.
+
+# Hallucination in Language Models
+
+Hallucination refers to the phenomenon where an LLM generates plausible-sounding but factually incorrect or unsupported statements. It occurs because the model interpolates from statistical patterns in training data rather than from verified facts. Factual hallucination can be mitigated by grounding the model with retrieved context (RAG), by using chain-of-thought prompting, by fine-tuning on high-quality data, or by applying a verification layer that checks claims against a knowledge base.
+
+Common evaluation metrics for hallucination include BLEU, ROUGE, and BERTScore for measuring overlap with reference texts, as well as newer model-based metrics such as G-Eval and the SelfCheckGPT method, which checks consistency across multiple sampled outputs.
+
+# Evaluation of AI Systems
+
+Evaluating AI systems reliably is an open research problem. Standard benchmarks include MMLU (Massive Multitask Language Understanding), HumanEval (code generation), and TruthfulQA (measuring truthfulness of LLM responses). For RAG-specific evaluation, frameworks such as RAGAS measure faithfulness (are claims supported by the context?), answer relevance (does the answer address the question?), and context precision/recall.
+
+A hallucination score can be computed heuristically as the fraction of answer tokens that do not appear in the retrieved context. A score near 0 indicates the answer is well-grounded; a score near 1 suggests the model may be fabricating information. This simple heuristic is useful for flagging potentially unreliable responses in a production system.
+
+# Natural Language Processing (NLP)
+
+Natural language processing is the branch of AI concerned with enabling computers to understand, interpret, and generate human language. Core NLP tasks include tokenisation, part-of-speech tagging, named entity recognition, sentiment analysis, text classification, machine translation, and question answering. Transformer-based architectures, introduced in the 2017 paper "Attention is All You Need" by Vaswani et al., have come to dominate most NLP benchmarks.
+
+# Semantic Search
+
+Semantic search goes beyond keyword matching by understanding the intent and meaning behind a query. It works by encoding both queries and documents into a shared embedding space and finding documents whose embeddings are geometrically close to the query embedding. Cosine similarity is the most common distance metric: given two unit-normalised vectors A and B, cosine similarity = A · B. A score of 1 means identical direction (maximum similarity); 0 means orthogonal (no similarity).
+
+# Data Chunking Strategies
+
+How documents are split into chunks before indexing significantly affects retrieval quality. Common strategies include: fixed-size chunking (split every N tokens), sentence-level chunking (split on sentence boundaries), and recursive character splitting (split on paragraph breaks first, then sentences, then words). Chunk overlap (repeating the last K tokens of one chunk at the start of the next) helps preserve context across chunk boundaries.
+
+# Production AI System Design
+
+A production-grade AI system requires more than a functional prototype. Key concerns include latency (retrieval + LLM inference must fit within an acceptable response time), cost (LLM API calls are priced per token), reliability (fallbacks when the LLM or retrieval service is unavailable), observability (logging queries, retrieved chunks, and model outputs for monitoring and debugging), and safety (filtering harmful queries and outputs). Caching common query embeddings and responses can significantly reduce latency and cost in high-traffic systems.
